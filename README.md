@@ -8,13 +8,17 @@ analytics for retention and player behavior.
 | [`hawkly-godot`](skills/hawkly-godot/SKILL.md) | Installs and configures the Godot addon, adds the calls you choose and suggests events that answer your questions (without adding them on its own) |
 | [`hawkly-analytics`](skills/hawkly-analytics/SKILL.md) | Answers questions about your players with the Hawkly MCP tools: retention, funnels, version comparisons, sessions, noisy events. Needs the [Hawkly connector](https://hawkly.dev/docs/mcp/) |
 
+## From the dashboard
+
+In [the Hawkly dashboard](https://app.hawkly.dev), open your game's setup page and choose **Copy installation prompt**.
+Paste it into your coding assistant with the Godot project open. The prompt asks it to install both skills in the project
+and configure the addon with the public key and config URL from the dashboard.
+
 ## Use without installing
 
 Ask your agent to follow the skill by its link, for example:
 
 > Install the Hawkly addon in my Godot project following https://raw.githubusercontent.com/hawkly-dev/skills/main/skills/hawkly-godot/SKILL.md
-
-The Hawkly dashboard gives you this prompt with your game's key already filled in.
 
 ## Install
 
