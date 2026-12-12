@@ -1,5 +1,7 @@
 # Checks every skill, and on a tag vX.Y.Z publishes a release with one zip per skill (folder <name>/ inside), the
 # format Claude's Settings › Capabilities › Skills accepts. The latest release is what the docs link to.
+# Daily, and on every change, checks that each Hawkly.<method>( a skill mentions exists in the published Godot addon
+# (github.com/hawkly-dev/hawkly-godot), so an API change in the addon can't leave a skill pointing to a missing call.
 
 name: Skills
 
@@ -8,6 +10,9 @@ on:
     branches: [main]
     tags: ["v*.*.*"]
   pull_request:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,6 +40,23 @@ jobs:
           done
           [ "$count" -gt 0 ] || { echo "::error::no skills found"; exit 1; }
           echo "$count skills ok"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: hawkly-dev/hawkly-godot
+          path: .addon/godot
+      - name: Every Hawkly call in the skills exists in the Godot addon
+        run: |
+          set -e
+          api=.addon/godot/addons/hawkly/hawkly.gd
+          methods=$(grep -rhoE 'Hawkly\.[a-z_]+\(' skills | sed 's/^Hawkly\.//; s/($//' | sort -u)
+          [ -n "$methods" ] || { echo "::error::no Hawkly calls found in the skills"; exit 1; }
+          missing=0
+          for m in $methods; do
+            grep -qE "^func $m\(" "$api" || { echo "::error::Hawkly.$m() is in a skill but not in the addon"; missing=1; }
+          done
+          [ "$missing" -eq 0 ]
+          echo "ok: $(echo $methods | wc -w) calls"
 
   release:
     name: Release
