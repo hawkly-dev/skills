@@ -1,0 +1,61 @@
+# Checks every skill, and on a tag vX.Y.Z publishes a release with one zip per skill (folder <name>/ inside), the
+# format Claude's Settings › Capabilities › Skills accepts. The latest release is what the docs link to.
+
+name: Skills
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Each skill has a SKILL.md named like its folder
+        run: |
+          set -e
+          count=0
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            file="$dir/SKILL.md"
+            [ -f "$file" ] || { echo "::error::$name has no SKILL.md"; exit 1; }
+            head -1 "$file" | grep -qx -- '---' || { echo "::error::$name: SKILL.md must start with front matter"; exit 1; }
+            fm=$(awk 'NR==1{next} /^---$/{exit} {print}' "$file")
+            echo "$fm" | grep -qx "name: $name" || { echo "::error::$name: front matter name must be '$name'"; exit 1; }
+            echo "$fm" | grep -q '^description: .\+' || { echo "::error::$name: front matter needs a description"; exit 1; }
+            count=$((count + 1))
+          done
+          [ "$count" -gt 0 ] || { echo "::error::no skills found"; exit 1; }
+          echo "$count skills ok"
+
+  release:
+    name: Release
+    needs: check
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Zip each skill and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -e
+          mkdir -p dist
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            (cd skills && zip -qr -X "../dist/$name.zip" "$name")
+          done
+          ls -l dist
+          gh release create "$TAG" dist/*.zip --title "$TAG" --generate-notes --verify-tag
