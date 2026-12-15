@@ -46,12 +46,15 @@ Hawkly.earn("gold", 50)                                   # economy in
 Hawkly.spend("gold", 30)                                  # economy out
 Hawkly.set_session_property("difficulty", "hard")         # context for the whole session; null removes
 Hawkly.new_player()                                       # once, when the first save is created
+Hawkly.set_scene(level)                                   # only if levels swap inside a SubViewport/container (0.3.0+)
 Hawkly.set_consent(false)                                 # stop collecting, delete local data
 Hawkly.forget_me()                                        # deletion request for this player
 Hawkly.get_player_id()                                    # random id, for a privacy screen
 ```
 
 Calls never block or throw; invalid ones are skipped and counted.
+
+`scene` events are automatic from `current_scene`. If the project swaps levels inside a node that stays put (a `SubViewport`, a level container), `current_scene` never changes: call `Hawkly.set_scene(level)` right after adding each new level, in the code that swaps levels (needs addon 0.3.0+).
 
 ## Rules for events
 
