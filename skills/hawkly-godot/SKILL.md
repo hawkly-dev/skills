@@ -28,6 +28,7 @@ config_url="https://ingest.hawkly.dev"
 Never invent a key. If the developer hasn't given one, leave the setting for them and say where to find it. The environment variables `HAWKLY_PUBLIC_KEY` and `HAWKLY_CONFIG_URL` override the settings (useful to keep a key out of a public repository).
 
 4. Set `application/config/version` if it is empty: version comparisons depend on it.
+5. Check the export presets the game uses (`export_presets.cfg`): Android needs **Permissions › Internet** on, and a macOS build with App Sandbox needs the **Network Client** entitlement, or nothing is sent. Web exports need no setting; tell the developer about the Web caveats (players per browser and site, Safari forgets players after 7 days away): https://hawkly.dev/docs/godot-platforms/
 
 Change only what the integration needs. Don't refactor scenes, add dependencies or change gameplay to fit analytics.
 
