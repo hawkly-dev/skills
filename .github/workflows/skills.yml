@@ -1,7 +1,8 @@
 # Checks every skill, and on a tag vX.Y.Z publishes a release with one zip per skill (folder <name>/ inside), the
 # format Claude's Settings › Capabilities › Skills accepts. The latest release is what the docs link to.
-# Daily, and on every change, checks that each Hawkly.<method>( a skill mentions exists in the published Godot addon
-# (github.com/hawkly-dev/hawkly-godot), so an API change in the addon can't leave a skill pointing to a missing call.
+# Daily, and on every change, checks that each Hawkly.<method>( a skill mentions exists in the published SDK: snake_case
+# calls in the Godot addon (github.com/hawkly-dev/hawkly-godot), PascalCase calls in the Unity package
+# (github.com/hawkly-dev/hawkly-unity), so an API change in an SDK can't leave a skill pointing to a missing call.
 
 name: Skills
 
@@ -54,6 +55,23 @@ jobs:
           missing=0
           for m in $methods; do
             grep -qE "^func $m\(" "$api" || { echo "::error::Hawkly.$m() is in a skill but not in the addon"; missing=1; }
+          done
+          [ "$missing" -eq 0 ]
+          echo "ok: $(echo $methods | wc -w) calls"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: hawkly-dev/hawkly-unity
+          path: .addon/unity
+      - name: Every Hawkly call in the skills exists in the Unity package
+        run: |
+          set -e
+          api=.addon/unity/Runtime/Hawkly.cs
+          methods=$(grep -rhoE 'Hawkly\.[A-Z][A-Za-z]+\(' skills | sed 's/^Hawkly\.//; s/($//' | sort -u)
+          [ -n "$methods" ] || { echo "::error::no Unity Hawkly calls found in the skills"; exit 1; }
+          missing=0
+          for m in $methods; do
+            grep -qE "public static [A-Za-z<>]+ $m\(" "$api" || { echo "::error::Hawkly.$m() is in a skill but not in the Unity package"; missing=1; }
           done
           [ "$missing" -eq 0 ]
           echo "ok: $(echo $methods | wc -w) calls"
