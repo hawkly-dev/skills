@@ -1,6 +1,6 @@
-# Event ideas for a Godot game
+# Event ideas
 
-Prompts for a conversation with the developer, not a required schema and not permission to implement. Adapt names and properties to the actual game; the developer decides which events matter.
+Prompts for a conversation with the developer, not a required schema and not permission to implement. Adapt names and properties to the actual game; the developer decides which events matter. The calls are written in GDScript; in another engine write the same call in its syntax ([unity.md](unity.md) for Unity: `Hawkly.Progress`, `Hawkly.Event(name, new Dictionary<string, object> { ... })`).
 
 | Product question                            | Suggestion               | Call                                                                                                        | Dimensions                                             |
 | ------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -18,7 +18,7 @@ Prompts for a conversation with the developer, not a required schema and not per
 - Prefer milestones that change a decision. No events for every button, animation, frame or state update.
 - For each suggestion: the question it answers, the gameplay point that emits it and its few properties. Mark uncertain names as proposals.
 - `progress` for ordered steps with outcomes, `metric` for numbers to aggregate, `event` for categorical occurrences, session properties for stable session context.
-- Sessions, scenes, performance and errors (4.5+) are automatic: don't propose duplicates.
+- Sessions, scenes, performance and errors are automatic: don't propose duplicates.
 - Flat, low-cardinality properties. No typed text, emails, names, receipts or transaction ids. The player id is never a gameplay dimension.
 
 Never copy these into game code automatically.
