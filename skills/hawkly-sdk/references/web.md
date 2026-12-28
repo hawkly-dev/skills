@@ -67,10 +67,10 @@ Props are a flat object with text, number or boolean values.
 
 **Scenes are not automatic here:** there is no engine to ask, so without `setScene` every event has an empty scene. Propose the call during setup, in the one place that changes level or screen (in Phaser, each scene's `create`).
 
-New player, in the code that creates the first save:
+New player, in the code that creates the first save. Use the game's own check for an existing save (`SAVE_KEY` is a placeholder): a wrong key marks every player as new.
 
 ```js
-if (!localStorage.getItem("save")) {
+if (!localStorage.getItem(SAVE_KEY)) {
   Hawkly.newPlayer();
   createSave();
 }
