@@ -1,6 +1,6 @@
 # Event ideas
 
-Prompts for a conversation with the developer, not a required schema and not permission to implement. Adapt names and properties to the actual game; the developer decides which events matter. The calls are written in GDScript; in another engine write the same call in its syntax ([unity.md](unity.md) for Unity: `Hawkly.Progress`, `Hawkly.Event(name, new Dictionary<string, object> { ... })`).
+Prompts for a conversation with the developer, not a required schema and not permission to implement. Adapt names and properties to the actual game; the developer decides which events matter. The calls are written in GDScript; in another engine write the same call in its syntax ([unity.md](unity.md) for Unity: `Hawkly.Progress`, `Hawkly.Event(name, new Dictionary<string, object> { ... })`; [web.md](web.md) for browser games: the same names in camelCase and a plain object).
 
 | Product question                            | Suggestion               | Call                                                                                                        | Dimensions                                             |
 | ------------------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |

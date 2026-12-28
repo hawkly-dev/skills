@@ -5,7 +5,7 @@ analytics for retention and player behavior.
 
 | Skill | What it does |
 |---|---|
-| [`hawkly-sdk`](skills/hawkly-sdk/SKILL.md) | Installs and configures the Hawkly SDK in Godot or Unity (it detects the engine), adds the calls you choose and suggests events that answer your questions (without adding them on its own) |
+| [`hawkly-sdk`](skills/hawkly-sdk/SKILL.md) | Installs and configures the Hawkly SDK in Godot, Unity or a browser game (it detects which), adds the calls you choose and suggests events that answer your questions (without adding them on its own) |
 | [`hawkly-analytics`](skills/hawkly-analytics/SKILL.md) | Answers questions about your players with the Hawkly MCP tools: retention, funnels, version comparisons, sessions, noisy events. Needs the [Hawkly connector](https://hawkly.dev/docs/mcp/) |
 
 ## From the dashboard
