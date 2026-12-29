@@ -1,8 +1,10 @@
 # Checks every skill, and on a tag vX.Y.Z publishes a release with one zip per skill (folder <name>/ inside), the
 # format Claude's Settings › Capabilities › Skills accepts. The latest release is what the docs link to.
-# Daily, and on every change, checks that each Hawkly.<method>( a skill mentions exists in the published SDK: snake_case
-# calls in the Godot addon (github.com/hawkly-dev/hawkly-godot), PascalCase calls in the Unity package
-# (github.com/hawkly-dev/hawkly-unity), so an API change in an SDK can't leave a skill pointing to a missing call.
+# Daily, and on every change, checks that every published SDK (a public hawkly-dev/hawkly-<id> repository) has its
+# references/<id>.md, and that each Hawkly.<method>( a skill mentions exists in the published SDK: the calls of
+# references/web.md in the web package (github.com/hawkly-dev/hawkly-web), and in every other file snake_case calls in
+# the Godot addon (hawkly-godot) and PascalCase calls in the Unity package (hawkly-unity). So a new SDK can't be left
+# out, and an API change can't leave a skill pointing to a missing call.
 
 name: Skills
 
@@ -42,6 +44,21 @@ jobs:
           [ "$count" -gt 0 ] || { echo "::error::no skills found"; exit 1; }
           echo "$count skills ok"
 
+      - name: Every published SDK has its reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sdks=$(gh api --paginate orgs/hawkly-dev/repos --jq '.[] | select(.private | not) | .name | select(startswith("hawkly-")) | sub("^hawkly-"; "")')
+          [ -n "$sdks" ] || { echo "::error::no hawkly-* repository found"; exit 1; }
+          missing=0
+          for id in $sdks; do
+            [ -f "skills/hawkly-sdk/references/$id.md" ] && grep -q "references/$id.md" skills/hawkly-sdk/SKILL.md \
+              || { echo "::error::hawkly-dev/hawkly-$id is published but hawkly-sdk has no references/$id.md, or SKILL.md does not point to it"; missing=1; }
+          done
+          [ "$missing" -eq 0 ]
+          echo "ok: $(echo $sdks)"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: hawkly-dev/hawkly-godot
@@ -50,7 +67,7 @@ jobs:
         run: |
           set -e
           api=.addon/godot/addons/hawkly/hawkly.gd
-          methods=$(grep -rhoE 'Hawkly\.[a-z_]+\(' skills | sed 's/^Hawkly\.//; s/($//' | sort -u)
+          methods=$(grep -rhoE --exclude=web.md 'Hawkly\.[a-z_]+\(' skills | sed 's/^Hawkly\.//; s/($//' | sort -u)
           [ -n "$methods" ] || { echo "::error::no Hawkly calls found in the skills"; exit 1; }
           missing=0
           for m in $methods; do
@@ -72,6 +89,23 @@ jobs:
           missing=0
           for m in $methods; do
             grep -qE "public static [A-Za-z<>]+ $m\(" "$api" || { echo "::error::Hawkly.$m() is in a skill but not in the Unity package"; missing=1; }
+          done
+          [ "$missing" -eq 0 ]
+          echo "ok: $(echo $methods | wc -w) calls"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: hawkly-dev/hawkly-web
+          path: .addon/web
+      - name: Every Hawkly call in references/web.md exists in the web package
+        run: |
+          set -e
+          api=.addon/web/dist/hawkly.d.ts
+          methods=$(grep -hoE 'Hawkly\.[A-Za-z]+\(' skills/hawkly-sdk/references/web.md | sed 's/^Hawkly\.//; s/($//' | sort -u)
+          [ -n "$methods" ] || { echo "::error::no Hawkly calls found in references/web.md"; exit 1; }
+          missing=0
+          for m in $methods; do
+            grep -qE "^ +$m\(" "$api" || { echo "::error::Hawkly.$m() is in references/web.md but not in the web package"; missing=1; }
           done
           [ "$missing" -eq 0 ]
           echo "ok: $(echo $methods | wc -w) calls"

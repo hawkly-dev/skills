@@ -12,7 +12,7 @@ Docs: https://hawkly.dev/docs/unity/
 1. Add the package to `Packages/manifest.json` (or ask the developer to use Window › Package Manager › + › Add package from git URL):
 
 ```json
-"dev.hawkly.sdk": "https://github.com/hawkly-dev/hawkly-unity.git#v0.1.0"
+"dev.hawkly.sdk": "https://github.com/hawkly-dev/hawkly-unity.git#v0.1.2"
 ```
 
 Pin the latest tag from https://github.com/hawkly-dev/hawkly-unity/tags. If the project already has `dev.hawkly.sdk`, change its tag only when the developer asks to update.
