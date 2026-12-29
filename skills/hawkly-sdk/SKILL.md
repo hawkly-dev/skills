@@ -1,6 +1,6 @@
 ---
 name: hawkly-sdk
-description: Install the Hawkly analytics SDK in a game (Godot 4.4+, Unity 2022.3+, or a browser game in JavaScript/TypeScript: Phaser, three.js, PixiJS, plain canvas) and instrument gameplay events with it. Use when a developer asks to add Hawkly to a game project, configure its key, wire Hawkly calls into gameplay code, or suggest analytics events. Event ideas are suggestions only; never add them unless the developer picks them.
+description: "Install the Hawkly analytics SDK in a game (Godot 4.4+, Unity 2022.3+, or a browser game in JavaScript/TypeScript: Phaser, three.js, PixiJS, plain canvas) and instrument gameplay events with it. Use when a developer asks to add Hawkly to a game project, configure its key, wire Hawkly calls into gameplay code, or suggest analytics events. Event ideas are suggestions only; never add them unless the developer picks them."
 ---
 
 # Hawkly SDK
