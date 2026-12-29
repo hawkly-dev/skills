@@ -43,7 +43,7 @@ Hawkly.init({
 - There are no environment variables: if the project already reads its settings from one (`import.meta.env`, `process.env`), follow that.
 - Calls made before `init` are ignored; calls made right after it are kept until it is ready.
 
-3. Debug or release: `localhost`, `*.local` and files opened from disk count as tests; any other address counts as release. With Vite, pass `debug: import.meta.env.DEV`. A staging site needs `debug: true`. A wrapped game runs from `localhost`, so its published build needs `debug: false`.
+3. Debug or release: `localhost`, `*.local` and files opened from disk count as tests; any other address counts as release. With Vite, pass `debug: import.meta.env.DEV`; it is `false` in every `vite build`, so it doesn't mark a staging site as a test. A staging site needs `debug: true`: with Vite, build it with `vite build --mode staging` and pass `debug: import.meta.env.MODE !== "production"` instead. A wrapped game runs from `localhost`, so its published build needs `debug: false`.
 4. With a `Content-Security-Policy`, `connect-src` must allow `https://ingest.hawkly.dev` and the batch address that comes in its answer (`ingest_url`, in the browser's Network tab).
 
 ## API
