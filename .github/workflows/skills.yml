@@ -44,6 +44,27 @@ jobs:
           [ "$count" -gt 0 ] || { echo "::error::no skills found"; exit 1; }
           echo "$count skills ok"
 
+      # The installer (npx skills add) skips a skill whose front matter is not valid YAML, and still reports success.
+      # The usual cause is a description with ": " and no quotes.
+      - name: Each front matter is valid YAML
+        run: |
+          python3 - <<'EOF'
+          import glob, sys, yaml
+          files, failed = sorted(glob.glob("skills/*/SKILL.md")), False
+          for file in files:
+              try:
+                  data = yaml.safe_load(open(file, encoding="utf-8").read().split("\n---\n")[0])
+                  ok = isinstance(data, dict) and all(isinstance(data.get(k), str) for k in ("name", "description"))
+                  error = "" if ok else "name and description must be text"
+              except yaml.YAMLError as e:
+                  error = " ".join(str(e).split())
+              if error:
+                  failed = True
+                  print(f"::error file={file}::invalid front matter: {error}")
+          print(f"{len(files)} front matters read")
+          sys.exit(failed or not files)
+          EOF
+
       - name: Every published SDK has its reference
         env:
           GH_TOKEN: ${{ github.token }}
